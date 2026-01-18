@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+WALLDIR="$HOME/Pictures/Wallpapers"
+
+# Comando rofi
+ROFI_CMD="rofi -dmenu -theme /home/alfr3d/.config/rofi/wallpapers.rasi -p Wallpapers -show-icons"
+
+# Listar imágenes y pasarlas como iconos
+menu() {
+  find "$WALLDIR" -type f \( \
+    -iname "*.jpg" -o -iname "*.png" -o -iname "*.webp" \
+  \) | sort | while read -r img; do
+    name=$(basename "$img")
+    printf "%s\x00icon\x1f%s\n" "$name" "$img"
+  done
+}
+
+choice=$(menu | $ROFI_CMD)
+
+[ -z "$choice" ] && exit 0
+
+# Buscar la imagen seleccionada
+selected="$WALLDIR/$choice"
+
+# Cambiar wallpaper (swww)
+swww img "$selected" --transition-type grow --transition-duration 2 
+wal -i "$selected" -n -q

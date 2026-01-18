@@ -1,0 +1,13 @@
+#! /bin/bash
+choice=$(printf "󱔗 History\n󰃢 Clean History\n" | rofi -dmenu -p "󱔗 Clipboard")
+
+case "$choice" in
+    "󱔗 History")
+        cliphist list |
+          rofi -dmenu -theme /home/alfr3d/.config/rofi/clipboard.rasi -p "󱔗 Clipboard" |
+          cliphist decode |
+          wl-copy ;;
+    "󰃢 Clean History")
+        cliphist wipe
+        notify-send -h string:x-canonical-private-synchronous:Capture "󱔗 Clipboard" "Clean History";;
+esac

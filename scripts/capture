@@ -1,0 +1,87 @@
+#!/bin/bash
+
+# Opciones para Fuzzel
+options="󰩭 Select → Copy\n󰩭 Select → Save\n Fullscreen → Copy\n Fullscreen → Save"
+
+choice=$(printf "%b" "$options" | rofi -dmenu -i -p "󰄀 Capture" --lines=4 --width=30)
+
+dir="$HOME/Pictures/Captures"
+mkdir -p "$dir"
+timestamp=$(date +%Y-%m-%d_%H-%M-%S)
+#funcion para evitar duplicacion
+unique_path() {
+  local base="$1"
+  local ext="$2"
+  local i=1
+  local path="${base}${ext}"
+
+  while [ -e "$path" ]; do
+    path="${base}_$i${ext}"
+    i=$((i + 1))
+  done
+
+  printf "%s" "$path"
+}
+# opciones
+case "$choice" in
+  *"󰩭 Select → Copy"*)
+  if area=$(slurp); then
+    tmp="/tmp/screenshot_$timestamp.png"
+    grim -g "$area" "$tmp"
+    wl-copy -t image/png < "$tmp"
+    notify-send -i "$tmp" -h string:x-canonical-private-synchronous:Capture \
+    "󰄀 Capture" "Copy to Clipboard"
+    (sleep 10 && rm -f "$tmp") &
+  fi
+    ;;
+*"󰩭 Select → Save"*)
+  if area=$(slurp); then
+    tmp="/tmp/screenshot_$timestamp.png"
+    grim -g "$area" "$tmp"
+
+    name=$(rofi -dmenu -p "Nombre del screenshot" <<< "$timestamp")
+    if [ -z "$name" ]; then
+      rm -f "$tmp"
+      break
+    fi
+    safe_name=$(printf "%s" "$name" | tr ' /' '__')
+    base="$dir/$safe_name"
+    file=$(unique_path "$base" ".png")
+    mv "$tmp" "$file"
+    notify-send \
+      -i "$file" \
+      -h string:x-canonical-private-synchronous:Capture \
+      "󰄀 Capture" "Save in $file"
+  fi
+  ;;
+  *" Fullscreen → Copy"*)
+    tmp="/tmp/screenshot_$timestamp.png"
+    sleep 1
+    grim "$tmp"
+    wl-copy -t image/png < "$tmp"
+    notify-send -i "$tmp" -h string:x-canonical-private-synchronous:Capture \
+    "󰄀 Capture" "Copy to Clipboard"
+    (sleep 10 && rm -f "$tmp") &
+    ;;
+*" Fullscreen → Save"*)
+    sleep 1
+    tmp="/tmp/screenshot_$timestamp.png"
+    grim "$tmp"
+    name=$(rofi -dmenu -p "Nombre del screenshot" <<< "$timestamp")
+    if [ -z "$name" ]; then
+      rm -f "$tmp"
+      break
+    fi
+    safe_name=$(printf "%s" "$name" | tr ' /' '__')
+    base="$dir/$safe_name"
+    file=$(unique_path "$base" ".png")
+    mv "$tmp" "$file"
+    notify-send \
+      -i "$file" \
+      -h string:x-canonical-private-synchronous:Capture \
+      "󰄀 Capture" "Save in $file"
+  ;;
+  *)
+    notify-send -h string:x-canonical-private-synchronous:Capture "󰄀 Capture" "Canceled"
+    ;;
+esac

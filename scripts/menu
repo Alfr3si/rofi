@@ -1,0 +1,12 @@
+#! /bin/bash
+
+op=$(printf " Apps\n󰄀 Capture\n󱔗 Clipboard\n Wallpaper\n System" | rofi -dmenu -i -p "󰍜 Menu")
+case "$op" in
+    " Apps") rofi -show  drun;;
+    "󰄀 Capture") "$HOME/.config/rofi/scripts/capture";;
+    "󱔗 Clipboard")"$HOME/.config/rofi/scripts/clipboard";; 
+    " Wallpaper")"$HOME/.config/rofi/scripts/wallpaper";; 
+    " System") "$HOME/.config/rofi/scripts/powermenu";;
+    *) exit 1;;
+esac
+

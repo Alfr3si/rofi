@@ -1,0 +1,12 @@
+@import "/home/alfr3d/.config/rofi/config.rasi"
+window {
+    background-color: @background;
+    border: 3px;
+    border-color: @selected-normal-background;
+    padding: 30;
+    width: 80%;
+}
+listview {
+    lines: 17;
+    columns: 1;
+}
